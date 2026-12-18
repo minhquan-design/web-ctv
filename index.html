@@ -89,14 +89,31 @@
     <div class="header">
       <div>
         <h1 style="margin:0;">Cổng Nội Bộ CTV</h1>
-        <span style="color:var(--muted); font-size:14px;">Tài khoản: <b id="userEmail" style="color:var(--text);"></b></span>
+        <span style="color:var(--muted); font-size:14px;">
+          Tài khoản: <b id="userEmail" style="color:var(--text);"></b>
+          <span id="userRoleBadge" class="badge" style="margin-left:8px; margin-bottom:0;">CTV</span>
+        </span>
       </div>
       <button class="btn-outline" onclick="signOut()">Đăng xuất</button>
     </div>
 
     <div class="card">
       <span class="badge">THÔNG BÁO MỚI</span>
-      <p style="margin:6px 0 0;">Chào mừng CTV đến với hệ thống nội bộ. Vui lòng thực hiện đúng 6 bước chốt đơn và điền đầy đủ vào Google Sheets sau mỗi đơn hàng.</p>
+      <p id="announcementText" style="margin:6px 0 0;">Chào mừng CTV đến với hệ thống nội bộ. Vui lòng thực hiện đúng 6 bước chốt đơn và điền đầy đủ vào Google Sheets sau mỗi đơn hàng.</p>
+    </div>
+
+    <div id="adminPanel" class="card hidden" style="border-color: var(--gold);">
+      <span class="badge">QUẢN TRỊ ADMIN</span>
+      <h3>Cập nhật nhanh nội dung cho CTV</h3>
+
+      <label>Thông báo mới</label>
+      <input type="text" id="cfgAnnouncement" />
+
+      <label>Link Google Sheets chốt đơn</label>
+      <input type="url" id="cfgSheetsUrl" />
+
+      <button onclick="saveConfig()">Lưu cập nhật</button>
+      <div id="adminMsg" style="margin-top:10px; font-size:14px;"></div>
     </div>
 
     <div class="card">
@@ -155,7 +172,7 @@
     <div class="card">
       <h3>3. Liên kết chốt danh sách</h3>
       <p style="font-size:14px; color:var(--muted);">Nhấn nút bên dưới để mở file theo dõi đơn hàng:</p>
-      <a href="https://docs.google.com/spreadsheets/" target="_blank">
+      <a id="sheetsLink" href="https://docs.google.com/spreadsheets/" target="_blank">
         <button>Mở Google Sheets Chốt Đơn</button>
       </a>
     </div>
@@ -172,6 +189,7 @@
   const dashboardSection = document.getElementById('dashboardSection');
   const userEmailEl = document.getElementById('userEmail');
   const msgEl = document.getElementById('msg');
+  let currentRole = 'ctv';
 
   function showMsg(text, isOk = false) {
     msgEl.textContent = text;
@@ -202,15 +220,65 @@
     checkUser();
   }
 
+  async function loadConfig() {
+    const { data } = await supabaseClient
+      .from('site_config')
+      .select('announcement, sheets_url')
+      .eq('id', 1)
+      .single();
+
+    if (data) {
+      document.getElementById('announcementText').textContent = data.announcement;
+      document.getElementById('sheetsLink').href = data.sheets_url;
+      document.getElementById('cfgAnnouncement').value = data.announcement;
+      document.getElementById('cfgSheetsUrl').value = data.sheets_url;
+    }
+  }
+
+  async function saveConfig() {
+    const announcement = document.getElementById('cfgAnnouncement').value.trim();
+    const sheets_url = document.getElementById('cfgSheetsUrl').value.trim();
+    const adminMsg = document.getElementById('adminMsg');
+
+    const { error } = await supabaseClient
+      .from('site_config')
+      .update({ announcement, sheets_url, updated_at: new Date().toISOString() })
+      .eq('id', 1);
+
+    if (error) {
+      adminMsg.style.color = '#ff6b6b';
+      adminMsg.textContent = 'Lỗi lưu: ' + error.message;
+    } else {
+      adminMsg.style.color = '#51cf66';
+      adminMsg.textContent = 'Đã cập nhật cho toàn bộ CTV.';
+      await loadConfig();
+    }
+  }
+
   async function checkUser() {
     const { data: { session } } = await supabaseClient.auth.getSession();
+    const adminPanel = document.getElementById('adminPanel');
+
     if (session && session.user) {
       authSection.classList.add('hidden');
       dashboardSection.classList.remove('hidden');
       userEmailEl.textContent = session.user.email;
+
+      const { data: roleRow } = await supabaseClient
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', session.user.id)
+        .single();
+
+      currentRole = roleRow?.role || 'ctv';
+      document.getElementById('userRoleBadge').textContent = currentRole.toUpperCase();
+      adminPanel.classList.toggle('hidden', currentRole !== 'admin');
+
+      await loadConfig();
     } else {
       authSection.classList.remove('hidden');
       dashboardSection.classList.add('hidden');
+      adminPanel.classList.add('hidden');
     }
   }
 
