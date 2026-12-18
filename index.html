@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Nội Bộ CTV - Locket Gold</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --card: #1a1a1f;
+      --gold: #d4af37;
+      --gold-hover: #f0c954;
+      --text: #f5f5f5;
+      --muted: #a0a0ab;
+      --border: #2e2e36;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 20px;
+    }
+    .container { width: 100%; max-width: 900px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    h1, h2, h3 { color: var(--gold); margin-top: 0; }
+    input {
+      width: 100%; padding: 12px; margin: 8px 0 16px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: #121216; color: var(--text); font-size: 15px;
+    }
+    input:focus { outline: none; border-color: var(--gold); }
+    button {
+      background: var(--gold); color: #000; border: none;
+      padding: 12px 20px; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 15px; transition: 0.2s;
+    }
+    button:hover { background: var(--gold-hover); }
+    .btn-outline {
+      background: transparent; color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+    .btn-outline:hover { background: rgba(212, 175, 55, 0.15); }
+    .auth-box { max-width: 420px; margin: 60px auto; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border); padding-bottom: 15px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 20px;
+      background: rgba(212, 175, 55, 0.15); color: var(--gold);
+      font-size: 13px; font-weight: 600; margin-bottom: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+    th { background: #121216; color: var(--gold); }
+    ol li { margin-bottom: 8px; line-height: 1.5; }
+    .hidden { display: none; }
+    #msg { margin-top: 12px; font-size: 14px; color: #ff6b6b; }
+    .msg-ok { color: #51cf66 !important; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="authSection" class="card auth-box">
+    <h2 style="text-align:center;">CTV LOCKET GOLD</h2>
+    <p style="text-align:center; color: var(--muted); font-size: 14px;">Cổng thông tin & Quy trình nội bộ</p>
+
+    <label>Email</label>
+    <input type="email" id="email" placeholder="nhapemail@gmail.com" />
+
+    <label>Mật khẩu</label>
+    <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" />
+
+    <div style="display:flex; gap:10px;">
+      <button style="flex:1;" onclick="signIn()">Đăng nhập</button>
+      <button style="flex:1;" class="btn-outline" onclick="signUp()">Đăng ký</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div id="dashboardSection" class="hidden">
+    <div class="header">
+      <div>
+        <h1 style="margin:0;">Cổng Nội Bộ CTV</h1>
+        <span style="color:var(--muted); font-size:14px;">Tài khoản: <b id="userEmail" style="color:var(--text);"></b></span>
+      </div>
+      <button class="btn-outline" onclick="signOut()">Đăng xuất</button>
+    </div>
+
+    <div class="card">
+      <span class="badge">THÔNG BÁO MỚI</span>
+      <p style="margin:6px 0 0;">Chào mừng CTV đến với hệ thống nội bộ. Vui lòng thực hiện đúng 6 bước chốt đơn và điền đầy đủ vào Google Sheets sau mỗi đơn hàng.</p>
+    </div>
+
+    <div class="card">
+      <h3>1. Quy trình làm việc (6 bước)</h3>
+      <ol>
+        <li><b>Tìm khách hàng:</b> Tìm kiếm khách có nhu cầu nâng cấp Locket Gold.</li>
+        <li><b>Giới thiệu:</b> Tư vấn gói Locket Gold (lưu ý: không liên quan đến VPN hay iCloud).</li>
+        <li><b>Thanh toán:</b> Khách chuyển khoản đủ <b>80k</b> trước.</li>
+        <li><b>Lấy thông tin:</b> Xin <b>ID Locket</b> hoặc <b>SĐT</b> để bảo hành.</li>
+        <li><b>Chuyển tiếp:</b> Gửi Zalo hỗ trợ <b>0862126239</b> cho khách để được hướng dẫn up Locket.</li>
+        <li><b>Báo cáo:</b> Điền đầy đủ thông tin đơn hàng vào bảng Google Sheets cá nhân.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>2. Cấp bậc, KPI & Mức lương</h3>
+      <p style="font-size:14px; color:var(--muted);">Thử việc 5 ngày có lương: Đạt 10 khách lên chính thức.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Cấp bậc</th>
+              <th>Điều kiện</th>
+              <th>KPI</th>
+              <th>Lương đạt KPI</th>
+              <th>Lương chưa đủ KPI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>S1</b></td>
+              <td>Mới lên chính thức</td>
+              <td>5 khách / 3 ngày</td>
+              <td>150k / tuần</td>
+              <td>50k / tuần</td>
+            </tr>
+            <tr>
+              <td><b>S2</b></td>
+              <td>Tháng +40 đơn</td>
+              <td>10 khách / 7 ngày</td>
+              <td>200k / tuần</td>
+              <td>100k / tuần</td>
+            </tr>
+            <tr>
+              <td><b>S3</b></td>
+              <td>3 tháng +100 đơn</td>
+              <td>50 khách / 1 tháng</td>
+              <td>1tr - 1,5tr / tháng</td>
+              <td>500k / tuần</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Liên kết chốt danh sách</h3>
+      <p style="font-size:14px; color:var(--muted);">Nhấn nút bên dưới để mở file theo dõi đơn hàng:</p>
+      <a href="https://docs.google.com/spreadsheets/" target="_blank">
+        <button>Mở Google Sheets Chốt Đơn</button>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://acohsrfpfqhwnwkdojht.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_z0klHqKkBqoTStPGXOFHrA_I_nxL8nO';
+
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const authSection = document.getElementById('authSection');
+  const dashboardSection = document.getElementById('dashboardSection');
+  const userEmailEl = document.getElementById('userEmail');
+  const msgEl = document.getElementById('msg');
+
+  function showMsg(text, isOk = false) {
+    msgEl.textContent = text;
+    msgEl.className = isOk ? 'msg-ok' : '';
+  }
+
+  async function signUp() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || password.length < 6) {
+      return showMsg('Vui lòng nhập đúng Email và mật khẩu tối thiểu 6 ký tự.');
+    }
+    const { error } = await supabaseClient.auth.signUp({ email, password });
+    if (error) return showMsg('Lỗi: ' + error.message);
+    showMsg('Đăng ký thành công! Bạn có thể bấm Đăng nhập ngay.', true);
+  }
+
+  async function signIn() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) return showMsg('Sai email hoặc mật khẩu: ' + error.message);
+    checkUser();
+  }
+
+  async function signOut() {
+    await supabaseClient.auth.signOut();
+    checkUser();
+  }
+
+  async function checkUser() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session && session.user) {
+      authSection.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      userEmailEl.textContent = session.user.email;
+    } else {
+      authSection.classList.remove('hidden');
+      dashboardSection.classList.add('hidden');
+    }
+  }
+
+  checkUser();
+</script>
+</body>
+</html>
